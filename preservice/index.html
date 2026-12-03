@@ -1,0 +1,576 @@
+<!doctype html>
+<html lang="en-GB" class="no-js">
+<head>
+<script>document.documentElement.className="js"</script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F27A34">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/v2/v2.css?v=5">
+<meta name="robots" content="noindex, nofollow">
+<title>Pre-service · Church 316</title>
+<meta name="description" content="Pre-service countdown for Church 316, Halesowen.">
+
+<meta property="og:title" content="Church 316 · Halesowen">
+<meta property="og:description" content="A church for the curious, the doubters, the followers. Sundays 11:30.">
+<meta property="og:image" content="https://churchthreesixteen.co.uk/assets/v2/hero-1200.jpg">
+<link rel="preload" as="image" href="/assets/v2/hero-1200.webp" imagesrcset="/assets/v2/hero-800.webp 800w, /assets/v2/hero-1200.webp 1200w, /assets/v2/hero-1728.webp 1728w" imagesizes="100vw">
+
+
+<style>
+/* Pre-service overlays. Brand fonts and colours come from /assets/v2/v2.css. */
+:root { --ps-cream: #DAC6A9; --ps-ink: #141414; --ps-orange: #F27A34; --ps-on-dark: #F0E6D4; }
+.ps-overlay, .ps-dark, .ps-dock, .ps-start, .ps-controls { font-family: var(--head); }
+.ps-dark[hidden], .ps-dock[hidden], .ps-start[hidden] { display: none !important; }
+body.is-counting, body.is-dark, body.is-starting, body.is-hold { overflow: hidden; }
+body.is-counting .nav, body.is-dark .nav, body.is-starting .nav { visibility: hidden; pointer-events: none; }
+
+/* Fill the projector with the landing poster, without cropping the 3:16. */
+body.is-counting .hero,
+body.is-hold .hero,
+body.is-starting .hero { background: var(--cream); }
+body.is-counting .hero picture,
+body.is-starting .hero picture { display: block; height: 100svh; }
+body.is-hold .hero picture { display: block; height: calc(100svh - var(--nav-h)); }
+body.is-counting .hero-img,
+body.is-hold .hero-img,
+body.is-starting .hero-img { width: 100%; height: 100%; object-fit: contain; object-position: center center; }
+body.is-counting .hero-bottom,
+body.is-hold .hero-bottom,
+body.is-starting .hero-bottom,
+body.is-counting main > :not(.hero),
+body.is-hold main > :not(.hero),
+body.is-starting main > :not(.hero),
+body.is-counting .foot,
+body.is-hold .foot,
+body.is-starting .foot { display: none; }
+
+.ps-start {
+  position: fixed; inset: 0; z-index: 90;
+  background: var(--ps-cream);
+  color: var(--ps-ink);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; padding: 32px 22px;
+  cursor: pointer;
+}
+.ps-start[hidden] { display: none; }
+.ps-start h1 {
+  font-weight: 900; font-variation-settings: "wdth" 118;
+  text-transform: uppercase; letter-spacing: -.02em;
+  font-size: clamp(2.6rem, 12vw, 6rem); line-height: .92; margin: 0 0 12px;
+}
+.ps-start .ps-sub {
+  font-family: var(--mono); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .14em; font-size: .82rem; margin: 0 0 28px;
+}
+.ps-start .btn { border: 0; font: inherit; }
+.ps-start .ps-hint { margin-top: 22px; max-width: 22rem; font-size: 1rem; opacity: .85; }
+
+.ps-dock {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70;
+  background: rgba(218, 198, 169, .92);
+  border-top: 2px solid var(--ps-ink);
+  text-align: center;
+  padding: 10px 16px max(16px, env(safe-area-inset-bottom));
+  transform: translateY(110%);
+  transition: transform .7s ease;
+}
+body.is-counting:not(.is-dark) .ps-dock { transform: none; }
+.ps-kicker {
+  font-family: var(--mono); font-weight: 700; text-transform: uppercase;
+  letter-spacing: .16em; font-size: .78rem; margin: 0 0 2px;
+}
+.ps-time {
+  font-weight: 900; font-variation-settings: "wdth" 125;
+  font-size: clamp(3.8rem, 16vw, 8.2rem);
+  line-height: .9; letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+.ps-dock .ps-time { color: var(--ps-ink); }
+
+.ps-dark {
+  position: fixed; inset: 0; z-index: 80;
+  background: #0a0a0a;
+  color: var(--ps-on-dark);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  opacity: 0; pointer-events: none;
+  transition: opacity .9s ease;
+}
+body.is-dark .ps-dark { opacity: 1; pointer-events: auto; }
+.ps-dark .ps-time {
+  color: var(--ps-on-dark);
+  font-size: clamp(5.5rem, 28vw, 14rem);
+}
+.ps-seats {
+  position: absolute; left: 0; right: 0; bottom: max(7vh, env(safe-area-inset-bottom));
+  font-weight: 900; font-variation-settings: "wdth" 118;
+  text-transform: uppercase; letter-spacing: -.02em;
+  font-size: clamp(2.1rem, 9vw, 5.4rem);
+  line-height: .95; text-align: center; padding: 0 16px;
+  color: var(--ps-on-dark);
+}
+
+.ps-controls {
+  position: fixed; top: 12px; right: 12px; z-index: 95;
+  display: none; gap: 8px;
+}
+body.is-counting .ps-controls, body.is-dark .ps-controls { display: flex; }
+.ps-ctrl {
+  width: 44px; height: 44px; border-radius: 999px;
+  border: 2px solid var(--ps-ink); background: var(--ps-cream); color: var(--ps-ink);
+  cursor: pointer; display: grid; place-items: center; font-size: 1.15rem;
+  font-family: var(--mono);
+}
+body.is-dark .ps-ctrl { background: #0a0a0a; color: var(--ps-on-dark); border-color: var(--ps-on-dark); }
+.ps-ctrl:focus-visible { outline: 3px solid var(--ps-orange); outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ps-dock, .ps-dark { transition: none; }
+}
+</style>
+</head>
+<body>
+
+<div class="ps-start" id="ps-start" role="button" tabindex="0" aria-label="Tap to start the countdown and play the music">
+  <p class="ps-sub">Church 3:16 · Pre-service</p>
+  <h1>Tap to start</h1>
+  <button class="btn" type="button" id="ps-start-btn">Start the countdown</button>
+  <p class="ps-hint">The timer and the music begin together. Use the mute button if you need it.</p>
+</div>
+
+<div class="ps-dock" id="ps-dock" hidden>
+  <p class="ps-kicker">Service starts in</p>
+  <div class="ps-time" id="ps-time-dock" aria-live="off">10:00</div>
+</div>
+
+<div class="ps-dark" id="ps-dark" hidden aria-hidden="true">
+  <div class="ps-time" id="ps-time-dark">01:00</div>
+  <p class="ps-seats">Take your seats</p>
+</div>
+
+<div class="ps-controls" id="ps-controls">
+  <button class="ps-ctrl" type="button" id="ps-mute" aria-label="Mute music" title="Mute">♪</button>
+  <button class="ps-ctrl" type="button" id="ps-full" aria-label="Full screen" title="Full screen">⛶</button>
+</div>
+
+<audio id="ps-audio" preload="auto" playsinline></audio>
+
+
+<header class="nav" id="nav">
+  <a class="nav-brand" href="/#home" aria-label="Church 316 home">Church <b>3:16</b></a>
+  <button class="nav-toggle" aria-expanded="false" aria-controls="nav-links" aria-label="Menu"><span></span><span></span></button>
+  <nav id="nav-links" class="nav-links">
+    <a href="/#about">About</a>
+    <a href="/#sundays">Sundays</a>
+    <a href="/#story">Story</a>
+    <a href="/#invite">Invite</a>
+    <a href="/live/">Live</a>
+    <a href="/podcasts/">Podcast</a>
+    <a href="/#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+
+  <!-- HOME -->
+  <section class="hero" id="home">
+    <picture>
+      <source type="image/webp" srcset="/assets/v2/hero-800.webp 800w, /assets/v2/hero-1200.webp 1200w, /assets/v2/hero-1728.webp 1728w" sizes="100vw">
+      <img class="hero-img" src="/assets/v2/hero-1200.jpg" srcset="/assets/v2/hero-800.jpg 800w, /assets/v2/hero-1200.jpg 1200w, /assets/v2/hero-1728.jpg 1728w" sizes="100vw" width="1728" height="1152" alt="Church: 3:16. Matt, in a navy t-shirt and jeans, stands holding a black book against an orange and cream background.">
+    </picture>
+    <div class="hero-bottom">
+      <p class="kicker">Halesowen · Sundays 11:30</p>
+      <p class="lede">For the curious.<br>The doubters.<br>The followers.</p>
+      <a class="btn" href="#sundays">See you Sunday</a>
+      <a class="scroll-cue" href="#about" aria-label="Scroll down">↓</a>
+    </div>
+  </section>
+
+  <!-- ABOUT -->
+  <section class="panel cream" id="about">
+    <p class="kicker">01 // Who we are</p>
+    <h2>A church for<br>the curious.</h2>
+    <p class="big">Bold on Jesus.<br>Gentle on people.</p>
+    <p>For the hopeful, the in-between, and anyone still asking questions.</p>
+    <ul class="values">
+      <li><strong>Jesus at the centre</strong><span>Everything begins and ends with him.</span></li>
+      <li><strong>People matter</strong><span>Every person is loved by God.</span></li>
+      <li><strong>Come as you are</strong><span>Honest. Imperfect. Growing.</span></li>
+      <li><strong>Open hands</strong><span>With our time, our money, and our hearts.</span></li>
+      <li><strong>Hope</strong><span>God is restoring all things. Including us.</span></li>
+    </ul>
+  </section>
+
+  <!-- SUNDAYS -->
+  <section class="panel black" id="sundays">
+    <p class="kicker">02 // Sundays</p>
+    <h2 class="huge">11:30</h2>
+    <p class="big">Every Sunday, until 1:00.</p>
+    <p>Come as you are. Songs, then a talk from the Bible. About an hour and a half. New here? Just walk in.</p>
+    <address class="place">
+      <strong>Howley Grange Scout Hut</strong>
+      Bournebrook Crescent<br>
+      Halesowen B62 0HY
+    </address>
+    <div class="btn-row">
+      <a class="btn dark" href="https://maps.google.com/?q=Howley+Grange+Scout+Hut,+Bournebrook+Crescent,+Halesowen+B62+0HY" target="_blank" rel="noopener">Open map</a>
+      <a class="btn ghost" href="https://what3words.com/bunny.jars.stews" target="_blank" rel="noopener">///bunny.jars.stews</a>
+    </div>
+  </section>
+
+  <!-- NEXT FOUR SUNDAYS -->
+  <section class="panel cream" id="weeks">
+    <p class="kicker">03 // Next weeks</p>
+    <h2>Four<br>Sundays.</h2>
+    <ul class="weeks" id="week-list">
+      <li><span class="when">29 Nov <small>11:30</small></span><span class="preach">Advent Prelude: Hope</span><span class="ref">Isaiah 9:2–7</span></li>
+      <li><span class="when">6 Dec <small>11:30</small></span><span class="preach">Promise Kept</span><span class="ref">Luke 1:26–38</span></li>
+      <li><span class="when">13 Dec <small>11:30</small></span><span class="preach">Room for Jesus?</span><span class="ref">Luke 2:1–7</span></li>
+      <li><span class="when">20 Dec <small>11:30</small></span><span class="preach">Good News of Great Joy</span><span class="ref">Luke 2:8–20</span></li>
+    </ul>
+    <p>Same room. Same time. Halesowen.</p>
+  </section>
+
+  <!-- STORY -->
+  <section class="panel black" id="story">
+    <p class="kicker">04 // Math's story</p>
+    <h2>How God<br>found me.</h2>
+    <p>Tap each moment to read more.</p>
+    <ol class="timeline">
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-1" id="tl-b1">
+          <span class="tl-when">12 years ago</span>
+          <span class="tl-title">I needed nothing.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-1" role="region" aria-labelledby="tl-b1"><div class="tl-inner"><p>Happily married. Kids. A career. I didn't believe in God, and if anyone wanted to convince me about Jesus, I needed tangible proof.</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-2" id="tl-b2">
+          <span class="tl-when">Over 12 months</span>
+          <span class="tl-title">A gentle knock.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-2" role="region" aria-labelledby="tl-b2"><div class="tl-inner"><p>Then, over 12 months, God started calling me. Gently. In my heart. I told no one, not even my wife. How could Someone I didn't believe existed reach me like this?</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-3" id="tl-b3">
+          <span class="tl-when">One Saturday afternoon</span>
+          <span class="tl-title">God gave me the proof.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-3" role="region" aria-labelledby="tl-b3"><div class="tl-inner"><p>I felt His power move, just like you read in the Bible. The Day of Pentecost had fully come to me <span class="tl-ref">(Acts 2)</span>.</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-4" id="tl-b4">
+          <span class="tl-when">From that moment</span>
+          <span class="tl-title">Everything changed.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-4" role="region" aria-labelledby="tl-b4"><div class="tl-inner"><p>From that moment I was filled with God's Spirit and started to see amazing things.</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-5" id="tl-b5">
+          <span class="tl-when">Nepal and India</span>
+          <span class="tl-title">People finding Jesus.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-5" role="region" aria-labelledby="tl-b5"><div class="tl-inner"><p>I travelled to Nepal and India and saw people find Jesus, get baptised in the river and receive the power of the Holy Spirit. Me, the shy introvert. God had a plan.</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-6" id="tl-b6">
+          <span class="tl-when">2023</span>
+          <span class="tl-title">Back to Acts.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-6" role="region" aria-labelledby="tl-b6"><div class="tl-inner"><p>God asked me to get back to the book of Acts, where the gospel is told simply. Out of that, a home church was born.</p></div></div>
+      </li>
+      <li class="tl-item">
+        <span class="tl-dot" aria-hidden="true"></span>
+        <h3 class="tl-head"><button class="tl-btn" type="button" aria-expanded="false" aria-controls="tl-7" id="tl-b7">
+          <span class="tl-when">Now</span>
+          <span class="tl-title">Church 316.</span>
+          <span class="tl-plus" aria-hidden="true"></span>
+        </button></h3>
+        <div class="tl-body" id="tl-7" role="region" aria-labelledby="tl-b7"><div class="tl-inner"><p>A small, close church meeting at Howley Grange Scout Hut. We're seasoned churchgoers and people who don't yet believe, the curious, doubters like I was, and followers of Christ. Come as you are!</p></div></div>
+      </li>
+    </ol>
+    <div class="tl-end">
+      <p class="big">Come and see.</p>
+      <p class="big accent">He is very real and present. I promise.</p>
+      <a class="btn" href="#sundays">See you Sunday</a>
+    </div>
+  </section>
+
+  <!-- SCRIPTURE -->
+  <section class="panel cream verse">
+    <p class="kicker">John 3:16 (NKJV)</p>
+    <blockquote>
+      <p>For God so loved the world that He gave His only begotten Son,</p>
+      <p>that whoever believes in Him should not perish but have everlasting life.</p>
+    </blockquote>
+  </section>
+
+  <!-- INVITE ONE -->
+  <section class="panel orange" id="invite">
+    <p class="kicker">05 // Bring someone</p>
+    <h2>Invite<br>one.</h2>
+    <p class="big">One person this week.</p>
+    <p>Send this, or let them scan.</p>
+    <a class="qr" href="/one"><img src="/assets/invite-qr.png" width="574" height="574" alt="QR code. Scans to churchthreesixteen.co.uk/one"></a>
+    <button class="btn dark" type="button" id="sendInvite">Share the invite</button>
+    <p class="fine" id="sendNote"><a href="/one">churchthreesixteen.co.uk/one</a></p>
+  </section>
+
+  <!-- WATCH -->
+  <section class="panel black" id="watch">
+    <p class="kicker">06 // Live and podcast</p>
+    <h2>Watch<br>Sunday.</h2>
+    <p>The live feed opens on Sunday at 11:30.</p>
+    <div class="btn-row">
+      <a class="btn" href="/live/">Live stream</a>
+      <a class="btn ghost light" href="/podcasts/">Podcast</a>
+    </div>
+  </section>
+
+  <!-- GET INVOLVED -->
+  <section class="panel cream" id="involved">
+    <p class="kicker">07 // Get involved</p>
+    <h2>Lend a hand.</h2>
+    <p>Want to help make Sundays happen? Find out how to volunteer.</p>
+    <a class="btn dark" href="https://churchthreesixteen.my.canva.site/" target="_blank" rel="noopener">Volunteer</a>
+  </section>
+
+  <!-- CONTACT -->
+  <section class="panel black" id="contact">
+    <p class="kicker">08 // Contact</p>
+    <h2>Say hello.</h2>
+    <p>Got a question? Want to let us know you're coming? Drop us a line.</p>
+    <a class="btn orange-btn" href="mailto:hello@churchthreesixteen.co.uk">hello@churchthreesixteen.co.uk</a>
+    <p><a class="link" href="https://www.facebook.com/profile.php?id=61586615711328" target="_blank" rel="noopener">Find us on Facebook</a></p>
+  </section>
+
+
+  <!-- FINALE -->
+  <section class="finale" id="justonedrop" aria-label="Just one drop">
+    <picture>
+      <source type="image/webp" srcset="/assets/v2/finale-800.webp 800w, /assets/v2/finale-1200.webp 1200w, /assets/v2/finale-1728.webp 1728w" sizes="100vw">
+      <img class="fin-img" src="/assets/v2/finale-1200.jpg" srcset="/assets/v2/finale-800.jpg 800w, /assets/v2/finale-1200.jpg 1200w, /assets/v2/finale-1728.jpg 1728w" sizes="100vw" width="1728" height="806" alt="Church: 3:16 on orange and cream. For God, so loved." loading="lazy">
+    </picture>
+    <div class="fin-cream">
+      <h2 class="fin-word" aria-label="#JUSTONEDROP"><span class="fl" aria-hidden="true">#JUST</span><span class="fl" aria-hidden="true">ONE</span><span class="fl" aria-hidden="true">DROP</span></h2>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <p>Church 316 is a church for the curious, the doubters, the followers. Why not come and join us this Sunday?</p>
+  <p class="mono">Sundays 11:30 · Howley Grange Scout Hut · Bournebrook Crescent, Halesowen B62 0HY</p>
+  <p class="mono">© Church Three Sixteen · C316</p>
+</footer>
+<script src="/assets/v2/site-v2.js?v=5" defer></script>
+
+<script>
+(function () {
+  var DEFAULT_START = 10 * 60;
+  var DARK_AT = 60;
+  var FADE_MS = 4000;
+  var PLAYLIST = [
+    "/assets/preservice/tears-of-joy.mp3",
+    "/assets/preservice/hope-and-kindness.mp3",
+    "/assets/preservice/just-keep-walking.mp3"
+  ];
+  var CUSTOM = "/assets/preservice/music.mp3";
+
+  var startEl = document.getElementById("ps-start");
+  var dock = document.getElementById("ps-dock");
+  var dark = document.getElementById("ps-dark");
+  var timeDock = document.getElementById("ps-time-dock");
+  var timeDark = document.getElementById("ps-time-dark");
+  var audio = document.getElementById("ps-audio");
+  var muteBtn = document.getElementById("ps-mute");
+  var fullBtn = document.getElementById("ps-full");
+  var body = document.body;
+
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function format(sec) {
+    sec = Math.max(0, Math.ceil(sec));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return pad(m) + ":" + pad(s);
+  }
+  function parseStart(raw) {
+    if (!raw) return DEFAULT_START;
+    raw = String(raw).trim();
+    if (/^\d+$/.test(raw)) return Math.max(0, parseInt(raw, 10));
+    var m = raw.match(/^(\d+):(\d{1,2})$/);
+    if (m) return parseInt(m[1], 10) * 60 + parseInt(m[2], 10);
+    return DEFAULT_START;
+  }
+
+  var params = new URLSearchParams(location.search);
+  var startSeconds = parseStart(params.get("start") || params.get("t"));
+  var frozen = params.get("state") || params.get("shot");
+  var trackList = PLAYLIST.slice();
+  var trackIndex = 0;
+  var muted = false;
+  var ended = false;
+  var ticking = false;
+  var deadline = 0;
+  var remain = startSeconds;
+  var faded = false;
+
+  function setTimes(sec) {
+    var label = format(sec);
+    timeDock.textContent = label;
+    timeDark.textContent = label;
+  }
+  setTimes(startSeconds);
+
+  function applyPhase(remainSec) {
+    body.classList.remove("is-starting", "is-counting", "is-dark", "is-hold");
+    if (remainSec <= 0) {
+      body.classList.add("is-hold");
+      dock.hidden = true;
+      dark.hidden = true;
+      dark.setAttribute("aria-hidden", "true");
+      startEl.hidden = true;
+      window.scrollTo(0, 0);
+      return "hold";
+    }
+    if (remainSec <= DARK_AT) {
+      body.classList.add("is-counting", "is-dark");
+      dock.hidden = false;
+      dark.hidden = false;
+      dark.setAttribute("aria-hidden", "false");
+      startEl.hidden = true;
+      window.scrollTo(0, 0);
+      return "dark";
+    }
+    body.classList.add("is-counting");
+    dock.hidden = false;
+    dark.hidden = true;
+    dark.setAttribute("aria-hidden", "true");
+    startEl.hidden = true;
+    window.scrollTo(0, 0);
+    return "counting";
+  }
+
+  function fadeOutAndStop() {
+    if (faded) return;
+    faded = true;
+    var startVol = audio.volume;
+    var t0 = performance.now();
+    function step(now) {
+      var k = Math.min(1, (now - t0) / FADE_MS);
+      audio.volume = startVol * (1 - k);
+      if (k < 1) requestAnimationFrame(step);
+      else { audio.pause(); audio.volume = startVol; }
+    }
+    requestAnimationFrame(step);
+  }
+
+  function tick() {
+    if (!ticking) return;
+    remain = (deadline - Date.now()) / 1000;
+    if (remain <= 0) {
+      ticking = false;
+      ended = true;
+      setTimes(0);
+      applyPhase(0);
+      fadeOutAndStop();
+      return;
+    }
+    setTimes(remain);
+    applyPhase(remain);
+    requestAnimationFrame(tick);
+  }
+
+  function nextTrack() {
+    if (ended || faded) return;
+    trackIndex = (trackIndex + 1) % trackList.length;
+    audio.src = trackList[trackIndex];
+    audio.play().catch(function () {});
+  }
+
+  function startMusic() {
+    audio.volume = 0.7;
+    audio.loop = trackList.length === 1;
+    audio.src = trackList[0];
+    var play = audio.play();
+    if (play && play.catch) play.catch(function () {});
+  }
+
+  audio.addEventListener("ended", function () {
+    if (trackList.length > 1) nextTrack();
+  });
+
+  function startCountdown() {
+    if (ticking || ended) return;
+    startEl.hidden = true;
+    deadline = Date.now() + startSeconds * 1000;
+    ticking = true;
+    startMusic();
+    setTimes(startSeconds);
+    applyPhase(startSeconds);
+    requestAnimationFrame(tick);
+  }
+
+  function onStart(e) {
+    e.preventDefault();
+    startCountdown();
+  }
+  startEl.addEventListener("click", onStart);
+  startEl.addEventListener("keydown", function (e) {
+    if (e.key === "Enter" || e.key === " ") onStart(e);
+  });
+  document.getElementById("ps-start-btn").addEventListener("click", onStart);
+
+  muteBtn.addEventListener("click", function () {
+    muted = !muted;
+    audio.muted = muted;
+    muteBtn.textContent = muted ? "×" : "♪";
+    muteBtn.setAttribute("aria-label", muted ? "Unmute music" : "Mute music");
+    muteBtn.title = muted ? "Unmute" : "Mute";
+  });
+
+  fullBtn.addEventListener("click", function () {
+    var root = document.documentElement;
+    if (!document.fullscreenElement) {
+      (root.requestFullscreen || root.webkitRequestFullscreen).call(root);
+    } else if (document.exitFullscreen) {
+      document.exitFullscreen();
+    }
+  });
+
+  // Frozen preview states, for screenshots and checks: ?state=counting|dark|hold
+  if (frozen === "counting" || frozen === "landing" || frozen === "dark" || frozen === "hold") {
+    startEl.hidden = true;
+    if (frozen === "hold") { setTimes(0); applyPhase(0); }
+    else if (frozen === "dark") { setTimes(Math.min(startSeconds, 60) || 60); applyPhase(60); }
+    else { setTimes(startSeconds || DEFAULT_START); applyPhase(Math.max(startSeconds, 61)); }
+  } else {
+    body.classList.add("is-starting");
+  }
+
+  // Prefer a file Math drops in as assets/preservice/music.mp3, if present.
+  fetch(CUSTOM, { method: "HEAD" }).then(function (res) {
+    if (res.ok) {
+      trackList = [CUSTOM];
+      trackIndex = 0;
+    }
+  }).catch(function () {});
+})();
+</script>
+
+</body>
+</html>
